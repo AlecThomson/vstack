@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
-from collections.abc import Awaitable
 from pathlib import Path
 
 from astropy.table import Table, vstack
@@ -15,7 +14,7 @@ logger.addHandler(ch)
 logger.setLevel(logging.INFO)
 
 
-async def read_table(input_path: Path) -> Awaitable[Table]:
+async def read_table(input_path: Path) -> Table:
     msg = f"Reading {input_path}"
     logger.info(msg)
     return Table.read(input_path)
@@ -23,7 +22,7 @@ async def read_table(input_path: Path) -> Awaitable[Table]:
 
 async def vstack_tables(
     input_paths: list[Path], output_path: Path, overwrite: bool = False
-) -> Awaitable[None]:
+) -> None:
     if output_path.exists() and not overwrite:
         msg = f"{output_path} already exists. Use --overwrite to overwrite the file."
         raise FileExistsError(msg)
