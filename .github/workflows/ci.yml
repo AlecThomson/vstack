@@ -37,13 +37,17 @@ jobs:
     name: Check Python ${{ matrix.python-version }} on ${{ matrix.runs-on }}
     runs-on: ${{ matrix.runs-on }}
     needs: [pre-commit]
+    # The newest stable Python is an early warning only
+    continue-on-error: ${{ matrix.python-version == '3.x' }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.13"]
+        python-version: ["3.9", "3.13", "3.14"]
         runs-on: [ubuntu-latest, windows-latest, macos-14]
 
         include:
+          - python-version: "3.x"
+            runs-on: ubuntu-latest
           - python-version: "pypy-3.10"
             runs-on: ubuntu-latest
 
@@ -66,6 +70,7 @@ jobs:
           --durations=20
 
       - name: Upload coverage report
+        if: matrix.python-version != '3.x'
         uses: codecov/codecov-action@v5.3.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
